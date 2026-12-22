@@ -1,125 +1,1266 @@
-<!-- import React, { useState } from 'react';
-import { MessageSquare, Stethoscope, Calendar, User, Send } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تأمينك الذكي — مساعد الحجز الطبي</title>
+  <style>
+    :root {
+      --navy-950: #071e36;
+      --navy-900: #0b2a4a;
+      --navy-800: #123a63;
+      --teal-600: #0e8f7e;
+      --teal-500: #12a594;
+      --teal-50: #e8f7f4;
+      --ink: #102235;
+      --muted: #5d6f82;
+      --line: #dbe5ef;
+      --bg: #eef3f8;
+      --white: #ffffff;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --warning: #b54708;
+      --warning-bg: #fffaeb;
+      --shadow: 0 12px 32px rgba(15, 42, 74, 0.08);
+      --radius: 18px;
+    }
 
-const MedicalBookingUI = () => {
-  const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'أهلاً بك في نظام التأمين الذكي. كيف يمكنني مساعدتك اليوم؟' }
-  ]);
-  const [input, setInput] = useState('');
+    * {
+      box-sizing: border-box;
+    }
 
-  const handleSendMessage = async () => {
-    if (!input.trim()) return;
-    
-    // Add user message to UI
-    const newMessages = [...messages, { role: 'user', content: input }];
-    setMessages(newMessages);
-    setInput('');
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Arial", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+    }
 
-    // Logic to call your FastAPI /chat/ endpoint would go here
-  };
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
 
-  return (
-    <div className="flex h-screen bg-gray-50 font-sans text-right" dir="rtl">
-      {/* Sidebar - Navigation */}
-      <div className="w-64 bg-blue-900 text-white flex flex-col p-4">
-        <h1 className="text-xl font-bold mb-8 flex items-center gap-2">
-          <Stethoscope /> تأمينك الذكي
-        </h1>
-        <nav className="space-y-4">
-          <button className="flex items-center gap-3 w-full p-2 bg-blue-800 rounded">
-            <MessageSquare size={20} /> مساعد الحجز
-          </button>
-          <button className="flex items-center gap-3 w-full p-2 hover:bg-blue-800 rounded">
-            <Calendar size={20} /> مواعيدي
-          </button>
-          <button className="flex items-center gap-3 w-full p-2 hover:bg-blue-800 rounded">
-            <User size={20} /> الملف الشخصي
-          </button>
-        </nav>
-      </div>
+    button {
+      cursor: pointer;
+    }
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <header className="h-16 bg-white border-b flex items-center px-8 justify-between">
-          <div className="text-gray-600">نظام حجز المواعيد الطبية</div>
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-blue-900">حسين</span>
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-900">H</div>
-          </div>
-        </header>
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
 
-        {/* Dashboard Grid */}
-        <div className="flex-1 p-6 grid grid-cols-12 gap-6 overflow-hidden">
-          
-          {/* AI Chat Section - Matches your chat.py logic */}
-          <div className="col-span-4 bg-white rounded-xl shadow-sm border flex flex-col overflow-hidden">
-            <div className="p-4 bg-blue-50 border-b font-bold text-blue-900">
-              المساعد الطبي الذكي
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.map((msg, i) => (
-                <div key={i} className={`flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}`}>
-                  <div className={`max-w-[80%] p-3 rounded-lg ${
-                    msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800'
-                  }`}>
-                    {msg.content}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="p-4 border-t flex gap-2">
-              <input 
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                className="flex-1 border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="صف أعراضك هنا..."
-              />
-              <button onClick={handleSendMessage} className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">
-                <Send size={20} />
-              </button>
-            </div>
-          </div>
+    .sidebar {
+      width: 292px;
+      flex: 0 0 292px;
+      background: linear-gradient(165deg, var(--navy-950), var(--navy-900) 55%, #0d3557);
+      color: #eaf2fb;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
 
-          {/* Search & Booking Results - Matches your booking_service.py logic */}
-          <div className="col-span-8 space-y-6 overflow-y-auto">
-            <div className="bg-white p-6 rounded-xl shadow-sm border">
-              <h2 className="text-lg font-bold mb-4">ابحث عن طبيب مباشرة</h2>
-              <div className="flex gap-4">
-                <input className="flex-1 border rounded-lg px-4 py-2" placeholder="الرقم القومي" />
-                <input className="flex-1 border rounded-lg px-4 py-2" placeholder="العرض الطبي (مثلاً: صداع)" />
-                <button className="bg-blue-900 text-white px-6 py-2 rounded-lg font-medium">بحث</button>
-              </div>
-            </div>
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-            {/* Doctor Card Component */}
-            <div className="grid grid-cols-2 gap-4">
-              {[1, 2].map((d) => (
-                <div key={d} className="bg-white p-4 rounded-xl shadow-sm border hover:border-blue-500 transition-colors">
-                  <div className="flex gap-4 items-start">
-                    <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
-                      <User size={32} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900">د. أحمد محمد</h3>
-                      <p className="text-blue-600 text-sm font-medium">أخصائي مخ وأعصاب</p>
-                      <p className="text-gray-500 text-xs">القاهرة - شبكة تأمين (بلاتينيوم)</p>
-                    </div>
-                  </div>
-                  <div className="mt-4 pt-4 border-t">
-                    <button className="w-full py-2 bg-green-50 text-green-700 rounded-lg font-bold text-sm hover:bg-green-100">
-                      عرض المواعيد المتاحة
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex: 0 0 auto;
+    }
 
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.3;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: #a9c1d8;
+    }
+
+    .status-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.82rem;
+      color: #d8e6f4;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex: 0 0 auto;
+    }
+
+    .dot.ok {
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16);
+    }
+
+    .dot.bad {
+      background: #f87171;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.16);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #a9c1d8;
+      letter-spacing: 0.02em;
+    }
+
+    .demo-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .demo-btn {
+      width: 100%;
+      text-align: right;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+      color: #eaf2fb;
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .demo-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(18, 165, 148, 0.7);
+    }
+
+    .demo-btn strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .demo-btn span {
+      display: block;
+      font-size: 0.73rem;
+      color: #a9c1d8;
+      margin-top: 1px;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      font-size: 0.77rem;
+      color: #a9c1d8;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--navy-900);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .ghost-btn:hover {
+      background: #f7fafc;
+      border-color: #b9cbdd;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(330px, 0.95fr) minmax(420px, 1.35fr);
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-head h3,
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-head p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .provider-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--teal-600);
+      background: var(--teal-50);
+      border: 1px solid #bfe8e1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 124px);
+      min-height: 540px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fbfdff;
+    }
+
+    .message-row {
+      display: flex;
+    }
+
+    .message-row.user {
+      justify-content: flex-start;
+    }
+
+    .message-row.assistant {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.91rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message-row.user .bubble {
+      background: var(--navy-800);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .message-row.assistant .bubble {
+      background: #eef3f8;
+      color: var(--ink);
+      border: 1px solid #e0e9f2;
+      border-bottom-left-radius: 5px;
+    }
+
+    .message-row.error .bubble {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecdca;
+      border-bottom-left-radius: 5px;
+    }
+
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .typing-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8ea2b6;
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots i:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing-dots i:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .composer {
+      border-top: 1px solid var(--line);
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      background: #fff;
+    }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      max-height: 140px;
+      min-height: 42px;
+      border: 1px solid #cbd8e5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+      background: #fbfdff;
+      color: var(--ink);
+    }
+
+    .composer textarea:focus {
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(18, 165, 148, 0.13);
+      background: #fff;
+    }
+
+    .primary-btn {
+      border: none;
+      background: linear-gradient(135deg, var(--teal-600), var(--teal-500));
+      color: #fff;
+      border-radius: 12px;
+      min-height: 42px;
+      padding: 0 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .search-panel {
+      padding-bottom: 18px;
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr auto;
+      gap: 8px;
+      padding: 14px 18px 4px;
+    }
+
+    .search-form input {
+      width: 100%;
+      border: 1px solid #cbd8e5;
+      border-radius: 11px;
+      padding: 10px 12px;
+      outline: none;
+      background: #fbfdff;
+      min-width: 0;
+    }
+
+    .search-form input:focus {
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(18, 165, 148, 0.13);
+      background: #fff;
+    }
+
+    .inline-status {
+      min-height: 20px;
+      padding: 8px 18px 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .inline-status.error {
+      color: var(--danger);
+    }
+
+    .results {
+      padding: 8px 18px 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-card {
+      background: #f5f9fd;
+      border: 1px solid #dbe8f4;
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      color: #29425c;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .summary-card b {
+      color: var(--navy-900);
+    }
+
+    .doctor-card {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px;
+      background: #fff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .doctor-card:hover {
+      border-color: #b9d6e9;
+      box-shadow: 0 8px 20px rgba(15, 42, 74, 0.06);
+    }
+
+    .doctor-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .doctor-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--teal-50);
+      color: var(--teal-600);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .doctor-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doctor-info h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .doctor-meta {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f6fb;
+      border: 1px solid #e1ebf4;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.73rem;
+      color: #35506b;
+    }
+
+    .doctor-actions {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #edf3f8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .slots-toggle {
+      border: 1px solid #bfe8e1;
+      background: var(--teal-50);
+      color: #0b6f63;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .slots-toggle:hover {
+      background: #d9f2ed;
+    }
+
+    .doctor-id {
+      color: #8296a9;
+      font-size: 0.74rem;
+    }
+
+    .slots-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fbfe;
+      border: 1px dashed #cfe0ee;
+      display: grid;
+      gap: 10px;
+    }
+
+    .slots-box h5 {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #35506b;
+    }
+
+    .slot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .slot-btn {
+      border: 1px solid #cbd8e5;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .slot-btn:hover {
+      border-color: var(--teal-500);
+    }
+
+    .slot-btn.selected {
+      background: var(--teal-600);
+      border-color: var(--teal-600);
+      color: #fff;
+    }
+
+    .confirm-slot-btn {
+      border: none;
+      background: var(--navy-900);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .confirm-slot-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .slot-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .slot-note.error {
+      color: var(--danger);
+    }
+
+    .booking-result {
+      margin: 14px 18px 0;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .booking-result.show {
+      display: block;
+    }
+
+    .booking-result.success {
+      background: var(--success-bg);
+      border: 1px solid #abefc6;
+      color: var(--success);
+    }
+
+    .booking-result.error {
+      background: var(--danger-bg);
+      border: 1px solid #fecdca;
+      color: var(--danger);
+    }
+
+    .booking-result h4 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+    }
+
+    .booking-result p {
+      margin: 2px 0;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 10px 0;
+    }
+
+    @media (max-width: 1080px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-panel {
+        height: 560px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex: none;
+        padding: 18px;
+      }
+
+      .sidebar-note {
+        margin-top: 0;
+      }
+
+      .demo-list {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .search-form {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7de3d5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18"/><rect x="5" y="5" width="14" height="14" rx="4" stroke="#eaf2fb"/>
+          </svg>
+        </div>
+        <div>
+          <h1>تأمينك الذكي</h1>
+          <p>مساعد الحجز الطبي</p>
         </div>
       </div>
-    </div>
-  );
-};
 
-export default MedicalBookingUI; -->
+      <div class="status-card" id="serverStatus">
+        <span class="dot" id="serverDot"></span>
+        <span id="serverStatusText">جارٍ فحص اتصال الخادم...</span>
+      </div>
+
+      <div>
+        <h2>بيانات تجريبية</h2>
+        <div class="demo-list">
+          <button type="button" class="demo-btn" data-id="12345678901234" data-symptom="صداع شديد">
+            <strong>أحمد محمد</strong>
+            <span>القاهرة — بوليصة سارية (Silver)</span>
+          </button>
+          <button type="button" class="demo-btn" data-id="98765432109876" data-symptom="حكة وطفح جلدي">
+            <strong>سارة علي</strong>
+            <span>الإسكندرية — بوليصة سارية (Gold)</span>
+          </button>
+          <button type="button" class="demo-btn" data-id="11122233344455" data-symptom="صداع">
+            <strong>محمد حسن</strong>
+            <span>القاهرة — بوليصة منتهية</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-note">
+        اضغط على أي بيانات تجريبية لملء الرقم القومي والعرض الطبي تلقائياً. لن يتم تأكيد أي حجز إلا بعد ضغطك على زر التأكيد.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>نظام حجز المواعيد الطبية</h2>
+          <p>مساعد ذكي بالعربية مع تحقق من التأمين وإدارة المواعيد</p>
+        </div>
+        <button type="button" class="ghost-btn" id="clearChatBtn">محادثة جديدة</button>
+      </header>
+
+      <div class="content">
+        <section class="panel chat-panel" aria-label="المساعد الطبي الذكي">
+          <div class="panel-head">
+            <div>
+              <h3>المساعد الطبي الذكي</h3>
+              <p>اسأل عن الأعراض أو المواعيد أو احجز بمساعدة المساعد</p>
+            </div>
+            <span class="provider-pill" id="providerPill">Gemini</span>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+
+          <form class="composer" id="chatForm">
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="مثال: الرقم القومي 12345678901234 وعندي صداع شديد"
+              aria-label="اكتب رسالتك"
+              required
+            ></textarea>
+            <button type="submit" class="primary-btn" id="sendBtn" aria-label="إرسال">
+              <span>إرسال</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/>
+              </svg>
+            </button>
+          </form>
+        </section>
+
+        <section class="panel search-panel" aria-label="البحث عن طبيب وحجز موعد">
+          <div class="panel-head">
+            <div>
+              <h2>ابحث عن طبيب</h2>
+              <p>تحقق من التأمين واعرض الأطباء والمواعيد المتاحة</p>
+            </div>
+          </div>
+
+          <form class="search-form" id="searchForm">
+            <input
+              id="nationalIdInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="14"
+              placeholder="الرقم القومي (14 رقماً)"
+              aria-label="الرقم القومي"
+              required
+            />
+            <input
+              id="symptomInput"
+              type="text"
+              placeholder="العرض الطبي (مثلاً: صداع شديد)"
+              aria-label="العرض الطبي"
+              required
+            />
+            <button type="submit" class="primary-btn" id="searchBtn">بحث</button>
+          </form>
+
+          <div class="inline-status" id="searchStatus">اختر بيانات تجريبية من القائمة أو أدخل الرقم القومي والعرض الطبي.</div>
+          <div class="booking-result" id="bookingResult" role="status"></div>
+          <div class="results" id="searchResults"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol === "file:" ? "http://localhost:8000" : "";
+
+    const GREETING = "أهلاً بك في نظام التأمين الذكي. أخبرني برقمك القومي والأعراض التي تشعر بها، وسأساعدك في العثور على الطبيب المناسب وحجز موعد.";
+
+    const SPECIALIZATION_LABELS = {
+      Neurology: "مخ وأعصاب",
+      Cardiology: "قلب وأوعية دموية",
+      Dermatology: "جلدية",
+      General: "طب عام"
+    };
+
+    const CITY_LABELS = {
+      Cairo: "القاهرة",
+      Alexandria: "الإسكندرية"
+    };
+
+    const state = {
+      sessionId: null,
+      chatBusy: false,
+      lastNationalId: ""
+    };
+
+    const messagesEl = document.getElementById("messages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const providerPill = document.getElementById("providerPill");
+    const serverDot = document.getElementById("serverDot");
+    const serverStatusText = document.getElementById("serverStatusText");
+    const searchForm = document.getElementById("searchForm");
+    const nationalIdInput = document.getElementById("nationalIdInput");
+    const symptomInput = document.getElementById("symptomInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchStatus = document.getElementById("searchStatus");
+    const searchResults = document.getElementById("searchResults");
+    const bookingResult = document.getElementById("bookingResult");
+
+    function specLabel(value) {
+      return SPECIALIZATION_LABELS[value] || value || "غير محدد";
+    }
+
+    function cityLabel(value) {
+      return CITY_LABELS[value] || value || "";
+    }
+
+    function cleanServerMessage(message) {
+      return String(message || "").replace(/^[❌✅]\s*/, "");
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function addMessage(role, text) {
+      const row = element("div", `message-row ${role}`);
+      const bubble = element("div", "bubble", text);
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return row;
+    }
+
+    function addTypingIndicator() {
+      const row = element("div", "message-row assistant");
+      const bubble = element("div", "bubble typing");
+      bubble.appendChild(element("span", "", "المساعد يكتب"));
+      const dots = element("span", "typing-dots");
+      dots.appendChild(element("i"));
+      dots.appendChild(element("i"));
+      dots.appendChild(element("i"));
+      bubble.appendChild(dots);
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return row;
+    }
+
+    function errorMessage(error) {
+      if (error && error.name === "TypeError") {
+        return "تعذر الاتصال بالخادم. تأكد من تشغيل FastAPI على المنفذ 8000 ثم أعد المحاولة. إذا فتحت الملف مباشرة من الجهاز فشغّل: uvicorn app.main:app --reload";
+      }
+      return cleanServerMessage(error && error.message) || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, options);
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (ignored) {
+        data = null;
+      }
+
+      if (!response.ok) {
+        let message = `فشل الطلب (${response.status})`;
+        if (data && typeof data.detail === "string") {
+          message = data.detail;
+        } else if (data && Array.isArray(data.detail)) {
+          message = data.detail.map((item) => item.msg || "بيان غير صالح").join("، ");
+        }
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
+      }
+
+      return data;
+    }
+
+    function setServerStatus(kind, text) {
+      serverDot.className = `dot ${kind}`;
+      serverStatusText.textContent = text;
+    }
+
+    async function checkServer() {
+      setServerStatus("", "جارٍ فحص اتصال الخادم...");
+      try {
+        const health = await api("/health");
+        if (health.status === "ok") {
+          setServerStatus("ok", "الخادم متصل وجاهز");
+          return true;
+        }
+      } catch (error) {
+        setServerStatus("bad", "الخادم غير متصل — شغّل uvicorn app.main:app --reload");
+        return false;
+      }
+      setServerStatus("bad", "الخادم غير متصل — شغّل uvicorn app.main:app --reload");
+      return false;
+    }
+
+    function setChatBusy(busy) {
+      state.chatBusy = busy;
+      sendBtn.disabled = busy;
+      chatInput.disabled = busy;
+    }
+
+    function autoResizeChatInput() {
+      chatInput.style.height = "auto";
+      chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
+    }
+
+    async function sendChatMessage(text) {
+      const message = text.trim();
+      if (!message || state.chatBusy) return;
+
+      addMessage("user", message);
+      chatInput.value = "";
+      autoResizeChatInput();
+      setChatBusy(true);
+      const typing = addTypingIndicator();
+
+      try {
+        const data = await api("/chat/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, session_id: state.sessionId })
+        });
+        state.sessionId = data.session_id;
+        if (data.provider) providerPill.textContent = data.provider;
+        typing.remove();
+        addMessage("assistant", data.reply || "تم استلام رسالتك.");
+      } catch (error) {
+        typing.remove();
+        addMessage("error", errorMessage(error));
+      } finally {
+        setChatBusy(false);
+        chatInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendChatMessage(chatInput.value);
+    });
+
+    chatInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendChatMessage(chatInput.value);
+      }
+    });
+
+    chatInput.addEventListener("input", autoResizeChatInput);
+
+    clearChatBtn.addEventListener("click", async () => {
+      if (state.sessionId) {
+        try {
+          await api(`/chat/${encodeURIComponent(state.sessionId)}`, { method: "DELETE" });
+        } catch (ignored) {
+          // Session cleanup failure is non-blocking.
+        }
+      }
+      state.sessionId = null;
+      messagesEl.innerHTML = "";
+      addMessage("assistant", GREETING);
+      chatInput.value = "";
+      autoResizeChatInput();
+      chatInput.focus();
+    });
+
+    document.querySelectorAll(".demo-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.id || "";
+        const symptom = button.dataset.symptom || "";
+        nationalIdInput.value = id;
+        symptomInput.value = symptom;
+        chatInput.value = `الرقم القومي ${id} وعندي ${symptom}`;
+        autoResizeChatInput();
+        searchStatus.textContent = "تم ملء البيانات التجريبية. اضغط بحث أو أرسل الرسالة للمساعد.";
+        searchStatus.className = "inline-status";
+        chatInput.focus();
+      });
+    });
+
+    function formatDate(value) {
+      try {
+        return new Date(`${value}T00:00:00`).toLocaleDateString("ar-EG", {
+          weekday: "short",
+          day: "numeric",
+          month: "short"
+        });
+      } catch (ignored) {
+        return value;
+      }
+    }
+
+    function formatTime(value) {
+      const parts = String(value || "").split(":");
+      const hours = Number(parts[0]);
+      if (Number.isNaN(hours)) return value;
+      const minutes = parts[1] || "00";
+      const suffix = hours >= 12 ? "م" : "ص";
+      const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+      return `${hour12}:${minutes} ${suffix}`;
+    }
+
+    function showBookingResult(kind, title, lines) {
+      bookingResult.className = `booking-result show ${kind}`;
+      bookingResult.innerHTML = "";
+      bookingResult.appendChild(element("h4", "", title));
+      lines.forEach((line) => bookingResult.appendChild(element("p", "", line)));
+    }
+
+    function hideBookingResult() {
+      bookingResult.className = "booking-result";
+      bookingResult.innerHTML = "";
+    }
+
+    function doctorCard(doctor) {
+      const card = element("div", "doctor-card");
+
+      const top = element("div", "doctor-top");
+      const avatar = element("div", "doctor-avatar");
+      avatar.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      top.appendChild(avatar);
+
+      const info = element("div", "doctor-info");
+      info.appendChild(element("h4", "", doctor.name));
+
+      const meta = element("p", "doctor-meta");
+      meta.appendChild(element("span", "tag", specLabel(doctor.specialization)));
+      meta.appendChild(element("span", "tag", cityLabel(doctor.city)));
+      meta.appendChild(element("span", "tag", doctor.specialization));
+      info.appendChild(meta);
+      top.appendChild(info);
+      card.appendChild(top);
+
+      const actions = element("div", "doctor-actions");
+      const toggle = element("button", "slots-toggle", "عرض المواعيد المتاحة");
+      toggle.type = "button";
+      const idLabel = element("span", "doctor-id", `رقم الطبيب: ${doctor.id}`);
+      actions.appendChild(toggle);
+      actions.appendChild(idLabel);
+      card.appendChild(actions);
+
+      const slotsHost = element("div");
+      card.appendChild(slotsHost);
+
+      toggle.addEventListener("click", () => {
+        if (slotsHost.childElementCount > 0) {
+          slotsHost.innerHTML = "";
+          toggle.textContent = "عرض المواعيد المتاحة";
+          return;
+        }
+        toggle.textContent = "إخفاء المواعيد";
+        loadSlots(doctor, slotsHost, toggle);
+      });
+
+      return card;
+    }
+
+    async function loadSlots(doctor, host, toggle) {
+      host.innerHTML = "";
+      const box = element("div", "slots-box");
+      box.appendChild(element("h5", "", `المواعيد المتاحة مع ${doctor.name}`));
+      box.appendChild(element("div", "slot-note", "جارٍ تحميل المواعيد..."));
+      host.appendChild(box);
+
+      try {
+        const data = await api(`/slots/${doctor.id}`);
+        box.innerHTML = "";
+        box.appendChild(element("h5", "", `المواعيد المتاحة مع ${doctor.name}`));
+
+        if (!data.available_slots || data.available_slots.length === 0) {
+          box.appendChild(element("div", "slot-note", "لا توجد مواعيد متاحة حالياً لهذا الطبيب."));
+          return;
+        }
+
+        const grid = element("div", "slot-grid");
+        let selectedSlot = null;
+        const confirmBtn = element("button", "confirm-slot-btn", "تأكيد حجز الموعد المختار");
+        confirmBtn.type = "button";
+        confirmBtn.disabled = true;
+
+        data.available_slots.forEach((slot) => {
+          const slotBtn = element("button", "slot-btn", `${formatDate(slot.slot_date)} — ${formatTime(slot.slot_time)}`);
+          slotBtn.type = "button";
+          slotBtn.addEventListener("click", () => {
+            grid.querySelectorAll(".slot-btn").forEach((btn) => btn.classList.remove("selected"));
+            slotBtn.classList.add("selected");
+            selectedSlot = slot;
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = `تأكيد حجز ${formatDate(slot.slot_date)} — ${formatTime(slot.slot_time)}`;
+          });
+          grid.appendChild(slotBtn);
+        });
+
+        box.appendChild(grid);
+        box.appendChild(confirmBtn);
+
+        confirmBtn.addEventListener("click", async () => {
+          if (!selectedSlot) return;
+          if (!state.lastNationalId) {
+            showBookingResult("error", "تعذر تأكيد الحجز", ["ابحث أولاً بالرقم القومي لتحديد العميل."]);
+            return;
+          }
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = "جارٍ تأكيد الحجز...";
+          hideBookingResult();
+
+          try {
+            const result = await api("/booking/confirm", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                national_id: state.lastNationalId,
+                doctor_id: doctor.id,
+                slot_id: selectedSlot.id
+              })
+            });
+
+            showBookingResult("success", "تم إنشاء الحجز بنجاح", [
+              `رقم الحجز: ${result.appointment_id}`,
+              `العميل: ${result.customer_name}`,
+              `الطبيب: ${result.doctor_name} — ${specLabel(result.specialization)}`,
+              `المدينة: ${cityLabel(result.city)}`,
+              `الموعد: ${formatDate(result.appointment_date)} — ${formatTime(result.appointment_time)}`,
+              `الحالة: ${result.status === "pending" ? "قيد الانتظار" : result.status}`
+            ]);
+
+            await loadSlots(doctor, host, toggle);
+          } catch (error) {
+            showBookingResult("error", "تعذر تأكيد الحجز", [errorMessage(error)]);
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "تأكيد حجز الموعد المختار";
+          }
+        });
+      } catch (error) {
+        box.innerHTML = "";
+        box.appendChild(element("h5", "", `المواعيد المتاحة مع ${doctor.name}`));
+        const note = element("div", "slot-note error", errorMessage(error));
+        box.appendChild(note);
+      }
+    }
+
+    searchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const nationalId = nationalIdInput.value.trim();
+      const symptom = symptomInput.value.trim();
+      if (!nationalId || !symptom) return;
+
+      hideBookingResult();
+      searchResults.innerHTML = "";
+      searchStatus.className = "inline-status";
+      searchStatus.textContent = "جارٍ البحث عن الطبيب المناسب...";
+      searchBtn.disabled = true;
+
+      try {
+        const data = await api("/booking/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ national_id: nationalId, symptom })
+        });
+
+        state.lastNationalId = nationalId;
+        searchStatus.textContent = "تم العثور على النتيجة. اختر طبيباً لعرض المواعيد.";
+        searchStatus.className = "inline-status";
+
+        const summary = element("div", "summary-card");
+        const addSummaryItem = (label, value) => {
+          const span = element("span");
+          span.appendChild(element("b", "", `${label}: `));
+          span.appendChild(document.createTextNode(value));
+          summary.appendChild(span);
+        };
+        addSummaryItem("العميل", data.customer_name);
+        addSummaryItem("المدينة", cityLabel(data.city));
+        addSummaryItem("التخصص المقترح", specLabel(data.specialization));
+        searchResults.appendChild(summary);
+
+        if (!data.doctors || data.doctors.length === 0) {
+          searchResults.appendChild(element("div", "empty-state", "لا يوجد أطباء متاحون ضمن شبكة تأمينك لهذا التخصص في مدينتك."));
+          return;
+        }
+
+        data.doctors.forEach((doctor) => searchResults.appendChild(doctorCard(doctor)));
+      } catch (error) {
+        searchStatus.className = "inline-status error";
+        searchStatus.textContent = errorMessage(error);
+      } finally {
+        searchBtn.disabled = false;
+      }
+    });
+
+    addMessage("assistant", GREETING);
+    checkServer();
+  </script>
+</body>
+</html>

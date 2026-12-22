@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.config import get_settings
 from app.database import close_db, create_all_tables
@@ -17,6 +20,7 @@ from app.routers import (
 )
 
 settings = get_settings()
+CHAT_UI_PATH = Path(__file__).resolve().parent.parent / "chat.html"
 
 
 @asynccontextmanager
@@ -30,6 +34,14 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(booking_route.router)
@@ -50,7 +62,14 @@ async def root():
         "version": settings.app_version,
         "provider": settings.chat_provider,
         "gemini_configured": bool(settings.gemini_api_key),
+        "ui": "/ui",
     }
+
+
+@app.get("/ui", include_in_schema=False)
+@app.get("/chat.html", include_in_schema=False)
+async def chat_ui():
+    return FileResponse(CHAT_UI_PATH, media_type="text/html")
 
 
 @app.get("/health", tags=["Health"])

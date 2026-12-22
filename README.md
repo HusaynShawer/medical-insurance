@@ -44,7 +44,7 @@ Build a clean, production-style backend that:
   tests with live Gemini scenarios, tool-call tracing, fact coverage, and
   Gemini-as-a-judge scoring.
 - **Maintainable codebase:** settings via `pydantic-settings`, async DB layer, typed
-  Pydantic schemas, separated services/routers, and 24 automated tests.
+  Pydantic schemas, separated services/routers, and 25 automated tests.
 
 ---
 
@@ -164,8 +164,9 @@ flowchart LR
 │   └── scripts/
 │       ├── seed.py             # idempotent demo data seeder with dynamic dates/slots
 │       └── evaluate.py         # CLI for offline/live evaluation reports
-├── tests/                      # 24 unit/integration tests
+├── tests/                      # 25 unit/integration tests
 ├── evaluation_results/         # generated Markdown/JSON evaluation reports
+├── chat.html                   # standalone Arabic web UI (served at /ui)
 ├── docker-compose.yml          # Postgres + API services
 ├── Dockerfile
 ├── requirements.txt
@@ -195,6 +196,7 @@ docker compose exec api python -m app.scripts.seed --force
 ```
 
 - API: http://localhost:8000
+- Web UI (Arabic chat + doctor search/booking): http://localhost:8000/ui
 - Swagger UI: http://localhost:8000/docs
 - Postgres is exposed on host port `5433` (container port `5432`) so it does not
   conflict with a local Postgres on `5432`. The API container connects internally to
@@ -215,6 +217,11 @@ pip install -r requirements-dev.txt
 python -m app.scripts.seed --force    # creates tables + demo data
 uvicorn app.main:app --reload
 ```
+
+Then open **http://localhost:8000/ui** for the web interface. You can also open
+`chat.html` directly in a browser while the API is running on port `8000` (the app
+enables CORS and the page automatically targets `http://localhost:8000` when opened
+from `file://`).
 
 ### Environment variables
 
@@ -247,6 +254,17 @@ Alexandria.
 
 ## Example Usage
 
+### Web UI
+
+Open **http://localhost:8000/ui** (or open `chat.html` directly while the API runs).
+The page includes:
+
+- An Arabic RTL chat panel wired to `POST /chat/` with multi-turn `session_id` support
+  and a clear-conversation action.
+- A quick doctor-search panel wired to `POST /booking/search`, slot listing via
+  `GET /slots/{doctor_id}`, and explicit booking confirmation via `POST /booking/confirm`.
+- One-click demo customer buttons for the seeded active/expired policies.
+
 ### Chat with the agent
 
 ```bash
@@ -278,7 +296,7 @@ curl -X POST http://localhost:8000/booking/search \
 
 | Area | Endpoints |
 | --- | --- |
-| Health | `GET /`, `GET /health` |
+| Health & UI | `GET /`, `GET /health`, `GET /ui` (and `/chat.html`) |
 | Chat agent | `POST /chat/`, `DELETE /chat/{session_id}` |
 | Booking | `POST /booking/search`, `POST /booking/confirm` |
 | Doctors | `GET /doctors/`, `GET /doctors/{city}` |
@@ -341,8 +359,9 @@ under `/evaluation`.
 python -m pytest -q
 ```
 
-Result: **24 passed** (agent tool loop and tracing, answer-eval metrics, evaluation
-runner/report aggregation, symptom routing, schemas, booking/status services).
+Result: **25 passed** (agent tool loop and tracing, answer-eval metrics, evaluation
+runner/report aggregation, symptom routing, schemas, booking/status services, and UI
+serving).
 
 ---
 
