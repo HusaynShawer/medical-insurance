@@ -1,20 +1,18 @@
 services:
-  mysql:
-    image: mysql:8.2
-    container_name: insurance
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: insurance_postgres
     restart: always
     ports:
-      - "3306:3306"
+      - "5433:5432"
     environment:
-      MYSQL_ROOT_PASSWORD: insuranceroot
-      MYSQL_DATABASE: insurance
-      MYSQL_USER: insurance
-      MYSQL_PASSWORD: insurancepass
+      POSTGRES_DB: insurance
+      POSTGRES_USER: insurance
+      POSTGRES_PASSWORD: insurancepass
     volumes:
-      - insurance_mysql_data:/var/lib/mysql
+      - insurance_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uinsurance", "-pinsurancepass"]
-
+      test: ["CMD-SHELL", "pg_isready -U insurance -d insurance"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -27,11 +25,12 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://insurance:insurancepass@postgres:5432/insurance
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-
 volumes:
-  insurance_mysql_data:
+  insurance_postgres_data:
