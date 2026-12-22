@@ -1,17 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from pydantic import BaseModel
-from datetime import date, time
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_session
 from app.models import Doctor, DoctorSlot
-from app.schemas.admin import SlotCreate, SlotOut
-router = APIRouter(prefix="/admin", tags=["Admin"])
+from app.schemas.admin import SlotCreate
 
-# =============================================
-# POST /admin/doctors/{doctor_id}/slots
-# الدكتور يضيف ميعاد جديد
-# =============================================
+router = APIRouter(prefix="/admin", tags=["Admin"])
 
 
 @router.post("/doctors/{doctor_id}/slots", status_code=201)
@@ -20,14 +15,11 @@ async def add_slot(
     body: SlotCreate,
     session: AsyncSession = Depends(get_session),
 ):
-    result = await session.execute(
-        select(Doctor).where(Doctor.id == doctor_id)
-    )
+    result = await session.execute(select(Doctor).where(Doctor.id == doctor_id))
     doctor = result.scalar_one_or_none()
     if not doctor:
         raise HTTPException(status_code=404, detail="❌ الدكتور غير موجود")
 
-    # تحقق مفيش slot بنفس التاريخ والوقت
     existing = await session.execute(
         select(DoctorSlot).where(
             DoctorSlot.doctor_id == doctor_id,
@@ -35,11 +27,8 @@ async def add_slot(
             DoctorSlot.slot_time == body.slot_time,
         )
     )
-    if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400,
-            detail="❌ هذا الميعاد موجود بالفعل"
-        )
+    if existing.scalars().first():
+        raise HTTPException(status_code=400, detail="❌ هذا الميعاد موجود بالفعل")
 
     slot = DoctorSlot(
         doctor_id=doctor_id,
@@ -52,25 +41,19 @@ async def add_slot(
     await session.refresh(slot)
 
     return {
-        "message":   f"✅ تم إضافة الميعاد للدكتور {doctor.name}",
-        "slot_id":   slot.id,
+        "message": f"✅ تم إضافة الميعاد للدكتور {doctor.name}",
+        "slot_id": slot.id,
         "slot_date": slot.slot_date,
         "slot_time": str(slot.slot_time),
     }
 
 
-# =============================================
-# GET /admin/doctors/{doctor_id}/slots
-# كل مواعيد الدكتور (متاح + محجوز)
-# =============================================
 @router.get("/doctors/{doctor_id}/slots")
 async def get_all_doctor_slots(
     doctor_id: int,
     session: AsyncSession = Depends(get_session),
 ):
-    result = await session.execute(
-        select(Doctor).where(Doctor.id == doctor_id)
-    )
+    result = await session.execute(select(Doctor).where(Doctor.id == doctor_id))
     doctor = result.scalar_one_or_none()
     if not doctor:
         raise HTTPException(status_code=404, detail="❌ الدكتور غير موجود")
@@ -83,28 +66,24 @@ async def get_all_doctor_slots(
     slots = result.scalars().all()
 
     return {
-        "doctor_id":   doctor.id,
+        "doctor_id": doctor.id,
         "doctor_name": doctor.name,
         "slots": [
             {
-                "id":           s.id,
-                "slot_date":    s.slot_date,
-                "slot_time":    str(s.slot_time),
+                "id": s.id,
+                "slot_date": s.slot_date,
+                "slot_time": str(s.slot_time),
                 "is_available": s.is_available,
-                "status":       "متاح" if s.is_available else "محجوز",
+                "status": "متاح" if s.is_available else "محجوز",
             }
             for s in slots
         ],
-        "total":    len(slots),
+        "total": len(slots),
         "available": sum(1 for s in slots if s.is_available),
-        "booked":    sum(1 for s in slots if not s.is_available),
+        "booked": sum(1 for s in slots if not s.is_available),
     }
 
 
-# =============================================
-# DELETE /admin/slots/{slot_id}
-# الدكتور يلغي ميعاد
-# =============================================
 @router.delete("/slots/{slot_id}")
 async def delete_slot(
     slot_id: int,
@@ -120,24 +99,19 @@ async def delete_slot(
     if not slot.is_available:
         raise HTTPException(
             status_code=400,
-            detail="❌ لا يمكن حذف ميعاد محجوز — قم بإلغاء الحجز أولاً"
+            detail="❌ لا يمكن حذف ميعاد محجوز — قم بإلغاء الحجز أولاً",
         )
 
     await session.delete(slot)
     await session.commit()
-
     return {"message": f"✅ تم حذف الميعاد رقم {slot_id}"}
 
 
-# =============================================
-# GET /admin/doctors/
-# كل الأطباء مع عدد مواعيدهم
-# =============================================
 @router.get("/doctors/")
 async def get_all_doctors_summary(
     session: AsyncSession = Depends(get_session),
 ):
-    result = await session.execute(select(Doctor))
+    result = await session.execute(select(Doctor).order_by(Doctor.name))
     doctors = result.scalars().all()
 
     summary = []
@@ -147,13 +121,13 @@ async def get_all_doctors_summary(
         )
         slots = slots_result.scalars().all()
         summary.append({
-            "id":             d.id,
-            "name":           d.name,
+            "id": d.id,
+            "name": d.name,
             "specialization": d.specialization,
-            "city":           d.city,
-            "total_slots":    len(slots),
-            "available":      sum(1 for s in slots if s.is_available),
-            "booked":         sum(1 for s in slots if not s.is_available),
+            "city": d.city,
+            "total_slots": len(slots),
+            "available": sum(1 for s in slots if s.is_available),
+            "booked": sum(1 for s in slots if not s.is_available),
         })
 
     return summary

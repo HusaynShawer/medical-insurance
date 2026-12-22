@@ -1,20 +1,19 @@
-from pydantic import BaseModel, field_validator, model_validator
 from datetime import date, time
 
-# =============================================
-# Schemas
-# =============================================
+from pydantic import BaseModel, ConfigDict
+
 
 class SlotOut(BaseModel):
-    id:         int
-    slot_date:  date
-    slot_time:  time
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+    id: int
+    slot_date: date
+    slot_time: time
+    is_available: bool = True
+
 
 class DoctorSlotsResponse(BaseModel):
-    doctor_id:       int
-    doctor_name:     str
-    specialization:  str
+    doctor_id: int
+    doctor_name: str
+    specialization: str
     available_slots: list[SlotOut]

@@ -1,14 +1,10 @@
-from pydantic import BaseModel,Field    
-from typing import Optional
+from pydantic import BaseModel, ConfigDict
 
-# =============================================
-# Schema
-# =============================================
+
 class DoctorItem(BaseModel):
-    id:             int
-    name:           str
-    specialization: str
-    city:           str
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+    id: int
+    name: str
+    specialization: str
+    city: str

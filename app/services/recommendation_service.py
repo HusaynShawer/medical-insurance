@@ -1,51 +1,95 @@
-from sqlalchemy.ext.asyncio import AsyncSession
+import re
+
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models import Doctor, DoctorNetwork
 
-
-# =============================================
-# 1. Symptom → Specialization
-# =============================================
 SYMPTOM_MAP = {
-    # Neurology
     "صداع": "Neurology",
+    "صداع نصفي": "Neurology",
+    "الم في الراس": "Neurology",
+    "شقيقة": "Neurology",
     "headache": "Neurology",
+    "migraine": "Neurology",
     "دوخة": "Neurology",
+    "دوار": "Neurology",
+    "dizziness": "Neurology",
     "تنميل": "Neurology",
-
-    # Cardiology
+    "رعشة": "Neurology",
+    "تشنجات": "Neurology",
+    "نوبات صرع": "Neurology",
+    "ضعف في الحركة": "Neurology",
     "ألم في الصدر": "Cardiology",
+    "الم في الصدر": "Cardiology",
     "chest pain": "Cardiology",
     "ضيق تنفس": "Cardiology",
+    "نهجان": "Cardiology",
+    "shortness of breath": "Cardiology",
     "خفقان": "Cardiology",
-
-    # Dermatology
+    "heart palpitations": "Cardiology",
+    "ارتفاع ضغط": "Cardiology",
+    "ضغط الدم": "Cardiology",
     "مشكلة جلدية": "Dermatology",
     "skin problem": "Dermatology",
     "حكة": "Dermatology",
+    "حكه": "Dermatology",
+    "itch": "Dermatology",
     "طفح جلدي": "Dermatology",
+    "rash": "Dermatology",
+    "أكزيما": "Dermatology",
+    "اكزيما": "Dermatology",
+    "eczema": "Dermatology",
+    "حب شباب": "Dermatology",
+    "acne": "Dermatology",
+    "تساقط شعر": "Dermatology",
+    "حروق": "Dermatology",
 }
 
-def classify_symptom(symptom: str) -> str:
-    symptom_lower = symptom.lower().strip()
+_ARABIC_NORMALIZATION = str.maketrans({
+    "أ": "ا",
+    "إ": "ا",
+    "آ": "ا",
+    "ى": "ي",
+    "ؤ": "و",
+    "ئ": "ي",
+    "ة": "ه",
+})
 
-    for keyword, specialization in SYMPTOM_MAP.items():
-        if keyword in symptom_lower:
+
+def normalize_text(text: str) -> str:
+    text = (text or "").lower().strip()
+    text = text.translate(_ARABIC_NORMALIZATION)
+    text = re.sub(r"[إأآا]+", "ا", text)
+    text = re.sub(r"\s+", " ", text)
+    return text
+
+
+_NORMALIZED_SYMPTOM_MAP = sorted(
+    ((normalize_text(keyword), specialization) for keyword, specialization in SYMPTOM_MAP.items()),
+    key=lambda item: len(item[0]),
+    reverse=True,
+)
+
+
+def classify_symptom(symptom: str) -> str:
+    normalized = normalize_text(symptom)
+    if not normalized:
+        return "General"
+
+    for keyword, specialization in _NORMALIZED_SYMPTOM_MAP:
+        if keyword in normalized:
             return specialization
 
     return "General"
 
 
-# =============================================
-# 2. Filter Doctors by specialization + city + network
-# =============================================
 async def get_recommended_doctors(
     specialization: str,
     city: str,
     package_id: int,
     session: AsyncSession,
 ) -> list[Doctor]:
-
     result = await session.execute(
         select(Doctor)
         .join(DoctorNetwork, DoctorNetwork.doctor_id == Doctor.id)
@@ -54,15 +98,11 @@ async def get_recommended_doctors(
             Doctor.city == city,
             DoctorNetwork.package_id == package_id,
         )
+        .order_by(Doctor.name)
     )
-    doctors = result.scalars().all()
-
-    return doctors
+    return list(result.scalars().all())
 
 
-# =============================================
-# Main Recommendation Runner
-# =============================================
 async def run_recommendation(
     symptom: str,
     city: str,
@@ -70,12 +110,9 @@ async def run_recommendation(
     session: AsyncSession,
 ):
     specialization = classify_symptom(symptom)
-
     doctors = await get_recommended_doctors(specialization, city, package_id, session)
-
     if not doctors:
         raise ValueError(
             f"❌ لا يوجد دكتور متخصص في {specialization} في مدينة {city} ضمن شبكة التأمين"
         )
-
     return specialization, doctors

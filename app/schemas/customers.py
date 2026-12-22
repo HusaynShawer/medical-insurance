@@ -1,14 +1,13 @@
-# ─────────────────────────────────────────────
-# Schemas
-# ─────────────────────────────────────────────
 from typing import Optional
-from pydantic import BaseModel, field_validator, model_validator
+
+from pydantic import BaseModel, ConfigDict, field_validator
+
 
 class CustomerCreate(BaseModel):
     national_id: str
-    name:        str
-    phone:       Optional[str] = None
-    city:        str
+    name: str
+    phone: Optional[str] = None
+    city: str
 
     @field_validator("national_id")
     @classmethod
@@ -28,17 +27,16 @@ class CustomerCreate(BaseModel):
 
 
 class CustomerUpdate(BaseModel):
-    name:  Optional[str] = None
+    name: Optional[str] = None
     phone: Optional[str] = None
-    city:  Optional[str] = None
+    city: Optional[str] = None
 
 
 class CustomerOut(BaseModel):
-    id:          int
-    national_id: str
-    name:        str
-    phone:       Optional[str] = None
-    city:        str
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+    id: int
+    national_id: str
+    name: str
+    phone: Optional[str] = None
+    city: str

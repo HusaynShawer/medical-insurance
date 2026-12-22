@@ -1,17 +1,14 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from pydantic import BaseModel
-from datetime import date, time
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_session
 from app.models import Doctor, DoctorSlot
-from app.schemas.slots import SlotOut, DoctorSlotsResponse
+from app.schemas.slots import DoctorSlotsResponse
+
 router = APIRouter(prefix="/slots", tags=["Slots"])
-
-
-# =============================================
-# GET /slots/{doctor_id}
-# =============================================
 
 
 @router.get("/{doctor_id}", response_model=DoctorSlotsResponse)
@@ -19,37 +16,31 @@ async def get_available_slots(
     doctor_id: int,
     session: AsyncSession = Depends(get_session),
 ):
-    # تحقق إن الدكتور موجود
-    result = await session.execute(
-        select(Doctor).where(Doctor.id == doctor_id)
-    )
+    result = await session.execute(select(Doctor).where(Doctor.id == doctor_id))
     doctor = result.scalar_one_or_none()
-
     if not doctor:
         raise HTTPException(status_code=404, detail="❌ الدكتور غير موجود")
 
-    # جيب الـ slots المتاحة من النهارده للأمام
     today = date.today()
     result = await session.execute(
         select(DoctorSlot)
         .where(
             DoctorSlot.doctor_id == doctor_id,
             DoctorSlot.slot_date >= today,
-            DoctorSlot.is_available == True,
+            DoctorSlot.is_available.is_(True),
         )
         .order_by(DoctorSlot.slot_date, DoctorSlot.slot_time)
     )
     slots = result.scalars().all()
-
     if not slots:
         raise HTTPException(
             status_code=404,
-            detail=f"❌ لا توجد مواعيد متاحة للدكتور {doctor.name}"
+            detail=f"❌ لا توجد مواعيد متاحة للدكتور {doctor.name}",
         )
 
     return {
-        "doctor_id":       doctor.id,
-        "doctor_name":     doctor.name,
-        "specialization":  doctor.specialization,
+        "doctor_id": doctor.id,
+        "doctor_name": doctor.name,
+        "specialization": doctor.specialization,
         "available_slots": slots,
     }

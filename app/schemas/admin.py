@@ -1,7 +1,7 @@
-from pydantic import BaseModel
 from datetime import date, time
-from pydantic import BaseModel
-from app.database import get_session
+
+from pydantic import BaseModel, ConfigDict
+
 
 class SlotCreate(BaseModel):
     slot_date: date
@@ -9,10 +9,9 @@ class SlotCreate(BaseModel):
 
 
 class SlotOut(BaseModel):
-    id:           int
-    slot_date:    date
-    slot_time:    time
-    is_available: bool
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+    id: int
+    slot_date: date
+    slot_time: time
+    is_available: bool
